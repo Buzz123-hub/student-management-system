@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold text-primary mb-2">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </h1>
+        <p class="text-muted">Welcome to the Student Management System</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    {% if stats %}
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-white-50 mb-2">Total Students</h6>
+                            <h2 class="mb-0">{{ stats.get('total', 0) }}</h2>
+                        </div>
+                        <i class="bi bi-people-fill" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-white-50 mb-2">Active</h6>
+                            <h2 class="mb-0">{{ stats.get('by_status', {}).get('Active', 0) }}</h2>
+                        </div>
+                        <i class="bi bi-check-circle-fill" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-white-50 mb-2">Avg GPA</h6>
+                            <h2 class="mb-0">{{ "%.2f"|format(stats.get('avg_gpa', 0)) }}</h2>
+                        </div>
+                        <i class="bi bi-graph-up" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-white-50 mb-2">Graduated</h6>
+                            <h2 class="mb-0">{{ stats.get('by_status', {}).get('Graduated', 0) }}</h2>
+                        </div>
+                        <i class="bi bi-mortarboard-fill" style="font-size: 2rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Add New Student
+                    </a>
+                    <a href="{{ url_for('search') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-search me-1"></i>Search Students
+                    </a>
+                    <a href="{{ url_for('reports') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-bar-chart me-1"></i>View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Recent Students</h5>
+            </div>
+            <div class="card-body">
+                {% if students %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="bi bi-hash me-1"></i>ID</th>
+                                    <th><i class="bi bi-person me-1"></i>Name</th>
+                                    <th><i class="bi bi-envelope me-1"></i>Email</th>
+                                    <th><i class="bi bi-geo me-1"></i>City</th>
+                                    <th><i class="bi bi-star me-1"></i>GPA</th>
+                                    <th><i class="bi bi-tag me-1"></i>Status</th>
+                                    <th><i class="bi bi-tools me-1"></i>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students[:10] %}
+                                    <tr>
+                                        <td><strong>{{ student['student_id'] }}</strong></td>
+                                        <td>
+                                            <i class="bi bi-person-circle me-2 text-primary"></i>
+                                            {{ student['first_name'] }} {{ student['last_name'] }}
+                                        </td>
+                                        <td><small class="text-muted">{{ student['email'] }}</small></td>
+                                        <td>{{ student['city'] or 'N/A' }}</td>
+                                        <td>
+                                            {% if student['gpa'] %}
+                                                <span class="badge bg-success">{{ student['gpa'] }}</span>
+                                            {% else %}
+                                                <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if student['status'] == 'Active' %}
+                                                <span class="badge bg-success">Active</span>
+                                            {% elif student['status'] == 'Graduated' %}
+                                                <span class="badge bg-info">Graduated</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('view_student', student_id=student['student_id']) }}" class="btn btn-sm btn-info" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('edit_student', student_id=student['student_id']) }}" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteStudent({{ student['student_id'] }})" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if students|length > 10 %}
+                        <div class="alert alert-info mt-3 mb-0">
+                            Showing 10 of {{ students|length }} students. <a href="{{ url_for('search') }}">View all</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>No students found. <a href="{{ url_for('add_student') }}">Add a student</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
